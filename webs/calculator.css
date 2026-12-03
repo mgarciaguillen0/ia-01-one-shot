@@ -1,0 +1,204 @@
+/*
+ * Santronic 90S-style vintage calculator.
+ * Brushed-aluminium body, dark-red VFD-style display and oval keys:
+ * grey number keys, black function/operator keys and red CE/C keys.
+ */
+
+:root {
+  --body-w: min(92vw, 420px);
+  --key-h: clamp(34px, 9.5vw, 44px);
+  --key-gap: clamp(6px, 2vw, 10px);
+  --key-font: clamp(13px, 3.6vw, 17px);
+}
+
+* { box-sizing: border-box; }
+
+html, body { height: 100%; }
+
+body {
+  margin: 0;
+  display: grid;
+  place-items: center;
+  background: #2e2e33 radial-gradient(circle at 50% 35%, #4a4a52, #232327 75%);
+  font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+}
+
+/* ---------- Calculator body ---------- */
+
+.calculator {
+  width: var(--body-w);
+  padding: clamp(10px, 3vw, 16px);
+  border-radius: 18px 18px 10px 10px;
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.35), rgba(255,255,255,0) 18%),
+    repeating-linear-gradient(90deg,
+      rgba(255,255,255,.06) 0 1px, rgba(0,0,0,.04) 1px 2px,
+      rgba(255,255,255,.05) 2px 3px, rgba(0,0,0,.02) 3px 4px),
+    linear-gradient(180deg, #d6d6d6, #b9b9bc);
+  box-shadow:
+    0 18px 40px rgba(0, 0, 0, .55),
+    inset 0 1px 0 rgba(255, 255, 255, .6),
+    inset 0 -2px 4px rgba(0, 0, 0, .25);
+}
+
+/* ---------- Display ---------- */
+
+.display {
+  position: relative;
+  height: clamp(72px, 20vw, 96px);
+  padding: clamp(10px, 3vw, 14px) clamp(12px, 3.5vw, 18px);
+  border-radius: 8px;
+  background:
+    radial-gradient(ellipse at 30% 20%, rgba(255, 120, 120, .28), rgba(255,255,255,0) 55%),
+    linear-gradient(180deg, #4d0505, #2a0202);
+  box-shadow:
+    inset 0 3px 8px rgba(0, 0, 0, .85),
+    inset 0 0 18px rgba(0, 0, 0, .6),
+    0 1px 0 rgba(255, 255, 255, .45);
+  overflow: hidden;
+}
+
+/* faint scanline texture over the red glass */
+.display::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(0deg,
+    rgba(0, 0, 0, .18) 0 2px, rgba(255, 255, 255, .03) 2px 4px);
+  pointer-events: none;
+}
+
+#expr {
+  min-height: 14px;
+  text-align: right;
+  font-size: 12px;
+  letter-spacing: 1px;
+  color: rgba(255, 110, 110, .55);
+  text-shadow: 0 0 4px rgba(255, 60, 60, .4);
+}
+
+#display {
+  display: block;
+  text-align: right;
+  font: 700 clamp(26px, 8vw, 34px)/1.25 "Consolas", "Courier New", monospace;
+  letter-spacing: 2px;
+  color: #ff4747;
+  text-shadow: 0 0 6px rgba(255, 60, 60, .9), 0 0 18px rgba(255, 40, 40, .45);
+}
+
+#display.error { color: #ff9d9d; }
+
+/* ---------- Brand strip ---------- */
+
+.brand {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin: clamp(8px, 2.5vw, 12px) 2px clamp(6px, 2vw, 10px);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  color: #33322e;
+}
+
+.power {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 9px;
+  letter-spacing: .5px;
+}
+
+.power .switch {
+  position: relative;
+  width: 26px;
+  height: 11px;
+  border-radius: 3px;
+  background: #17171a;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, .8);
+}
+
+.power .switch::after {
+  content: "";
+  position: absolute;
+  top: 1px;
+  left: 1px;
+  width: 12px;
+  height: 9px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, #55555c, #2c2c31);
+}
+
+/* ---------- Keypad ---------- */
+
+.pad {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: var(--key-gap);
+}
+
+.key {
+  height: var(--key-h);
+  border: none;
+  border-radius: 999px;
+  padding: 0;
+  font: 600 var(--key-font)/1 "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  color: #f2f2f0;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: filter .06s ease, transform .04s ease, box-shadow .06s ease;
+}
+
+.key:hover { filter: brightness(1.12); }
+
+.key:active,
+.key.pressed {
+  transform: translateY(1px);
+  filter: brightness(.82);
+}
+
+.key:focus-visible {
+  outline: 2px solid #ffffffb0;
+  outline-offset: 2px;
+}
+
+/* number keys: light grey */
+.key.num {
+  background: radial-gradient(ellipse at 50% 28%, #dcdce0, #9c9ca3 78%, #85858c);
+  color: #1c1c20;
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, .75),
+    inset 0 -3px 4px rgba(0, 0, 0, .28),
+    0 2px 3px rgba(0, 0, 0, .45);
+}
+
+/* function + operator keys: black */
+.key.fn,
+.key.op {
+  background: radial-gradient(ellipse at 50% 28%, #4c4c53, #232327 72%, #141416);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, .22),
+    inset 0 -3px 4px rgba(0, 0, 0, .6),
+    0 2px 3px rgba(0, 0, 0, .5);
+}
+
+/* clear keys: red */
+.key.clear {
+  background: radial-gradient(ellipse at 50% 28%, #e0605c, #a52a27 75%, #7e1f1d);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, .45),
+    inset 0 -3px 4px rgba(0, 0, 0, .35),
+    0 2px 3px rgba(0, 0, 0, .45);
+}
+
+/* ---------- Responsive ---------- */
+
+@media (max-width: 360px) {
+  :root { --body-w: 96vw; }
+}
+
+@media (max-height: 560px) {
+  :root { --key-h: clamp(28px, 7vh, 40px); }
+}

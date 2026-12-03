@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Santronic 90S — calculadora</title>
+<link rel="stylesheet" href="calculator.css">
+</head>
+<body>
+
+<main class="calculator" aria-label="Calculadora">
+
+  <!-- Display: vidre vermell fosc tipus VFD -->
+  <div class="display">
+    <div id="expr" aria-hidden="true"></div>
+    <output id="display" for="expr" aria-label="Pantalla de la calculadora">0</output>
+  </div>
+
+  <!-- Franja de marca, com a la carcassa original -->
+  <div class="brand" aria-hidden="true">
+    <span class="power">ON OFF <span class="switch"></span></span>
+    <span class="model">SANTRONIC 90S</span>
+  </div>
+
+  <!-- Teclat: files de 5 tecles, com al Santronic 90S -->
+  <div class="pad" id="pad">
+    <!-- fila 1: esborrar -->
+    <span class="pad-spacer" aria-hidden="true"></span>
+    <span class="pad-spacer" aria-hidden="true"></span>
+    <button class="key fn" type="button" data-key="DEL" title="Esborra l'últim dígit (Backspace)" aria-label="Esborra l'últim dígit">⌫</button>
+    <button class="key clear" type="button" data-key="CE" title="Esborra l'entrada (Esc)" aria-label="Clear entry">CE</button>
+    <button class="key clear" type="button" data-key="C" title="Esborra-ho tot (C)" aria-label="Clear all">C</button>
+
+    <!-- fila 2 -->
+    <button class="key fn" type="button" data-key="%" title="Percentatge" aria-label="Percentatge">%</button>
+    <button class="key num" type="button" data-key="7">7</button>
+    <button class="key num" type="button" data-key="8">8</button>
+    <button class="key num" type="button" data-key="9">9</button>
+    <button class="key op" type="button" data-key="/" title="Divisió" aria-label="Divisió">÷</button>
+
+    <!-- fila 3 -->
+    <button class="key fn" type="button" data-key="SQRT" title="Arrel quadrada (S)" aria-label="Arrel quadrada">√x̄</button>
+    <button class="key num" type="button" data-key="4">4</button>
+    <button class="key num" type="button" data-key="5">5</button>
+    <button class="key num" type="button" data-key="6">6</button>
+    <button class="key op" type="button" data-key="*" title="Multiplicació" aria-label="Multiplicació">×</button>
+
+    <!-- fila 4 -->
+    <button class="key fn" type="button" data-key="PI" title="Nombre π (P)" aria-label="Nombre pi">π</button>
+    <button class="key num" type="button" data-key="1">1</button>
+    <button class="key num" type="button" data-key="2">2</button>
+    <button class="key num" type="button" data-key="3">3</button>
+    <button class="key op" type="button" data-key="+" title="Suma" aria-label="Suma">+</button>
+
+    <!-- fila 5 -->
+    <button class="key fn" type="button" data-key="NEG" title="Canvia el signe (N)" aria-label="Canvia el signe">+/−</button>
+    <button class="key num" type="button" data-key="0">0</button>
+    <button class="key num" type="button" data-key="." aria-label="Punt decimal">.</button>
+    <button class="key op" type="button" data-key="-" title="Resteu" aria-label="Resteu">−</button>
+    <button class="key op" type="button" data-key="=" title="Igual (Enter)" aria-label="Igual">=</button>
+  </div>
+
+</main>
+
+<script src="calculator.js"></script>
+</body>
+</html>
