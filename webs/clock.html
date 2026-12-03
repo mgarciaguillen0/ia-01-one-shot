@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Relotge d'estació suís</title>
+<style>
+  /* Pàgina: fons tipus paret d'estació i rellotge centrat */
+  html, body {
+    margin: 0;
+    height: 100%;
+    background: #d9dade;
+    display: grid;
+    place-items: center;
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  }
+  #clock {
+    width: min(80vmin, 640px);
+    height: min(80vmin, 640px);
+    background: #fff;
+    border-radius: 50%;
+    /* Ombra suau perquè sembli penjat a la paret */
+    box-shadow: 0 12px 32px rgb(0 0 0 / .28);
+  }
+</style>
+</head>
+<body>
+
+<canvas id="clock" width="640" height="640"></canvas>
+
+<script>
+"use strict";
+
+/*
+ * Rellotge analògic inspirat en el rellotge d'estació suís (Bahnhofsuhr),
+ * dissenyat per Hans Hilfiker (1944, amb la segona agulla vermella des de 1953;
+ * en aquesta versió la segona agulla és verda):
+ *  - Esfera blanca neta, sense números.
+ *  - Marques horàries: barres negres gruixudes; a les 12, doble barra.
+ *  - Marques de minut: línies negres primes entre les marques horàries.
+ *  - Agulla de les hores i del minut: rectangles negres.
+ *  - Agulla dels segons: línia verda prima amb un disc verd a la punta
+ *    (el diàmetre del disc és igual a la llargada de la línia), com el
+ *    "bató" dels caps d'estació.
+ *  - Moviment dels segons: escombrat continu i suau, redibuixat a 30 fps
+ *    (límit de frames) perquè la segona agulla llisqui sense salts.
+ */
+
+const canvas = document.getElementById("clock");
+const ctx = canvas.getContext("2d");
+
+const SIZE = 640;          // Mida lògica del llenç (px)
+const C = SIZE / 2;        // Centre
+const R = SIZE / 2 - 14;   // Radi de l'esfera (deixa marge per la vora)
+
+// Escala per pantalles d'alta densitat (HiDPI)
+const dpr = window.devicePixelRatio || 1;
+canvas.width = SIZE * dpr;
+canvas.height = SIZE * dpr;
+ctx.scale(dpr, dpr);
+
+const BLACK = "#1a1a1a";
+const GREEN = "#009a44"; // Verd (agulla dels segons)
+
+/**
+ * Dibuixa una barra rectangular (una "baton" mark) centrada a la distància r
+ * del centre, orientada radialment.
+ */
+function bar(x, y, w, h) {
+  ctx.fillRect(x - w / 2, y - h / 2, w, h);
+}
+
+function draw(now) {
+  const d = new Date(now);
+  const s = d.getSeconds() + d.getMilliseconds() / 1000; // segons, fraccionaris
+  const m = d.getMinutes() + s / 60;                     // minuts, fraccionaris
+  const h = (d.getHours() % 12) + m / 60;                // hores, fraccionàries
+
+  ctx.clearRect(0, 0, SIZE, SIZE);
+
+  // --- Esfera: fons blanc amb una vora grisa molt subtil ---
+  ctx.beginPath();
+  ctx.arc(C, C, SIZE / 2 - 4, 0, Math.PI * 2);
+  ctx.fillStyle = "#ffffff";
+  ctx.fill();
+  ctx.lineWidth = 2;
+  ctx.strokeStyle = "#c9c9ce";
+  ctx.stroke();
+
+  // --- Marques de minut: línies primes entre les marques horàries ---
+  // (les marques de les hores les tapen, així que en dibuixem només les
+  //  posicions que no corresponen a una hora en punt)
+  ctx.save();
+  ctx.translate(C, C);
+  ctx.fillStyle = BLACK;
+  for (let i = 0; i < 60; i++) {
+    if (i % 5 === 0) continue; // aquí hi anirà la marca horària
+    ctx.rotate((Math.PI * 2) / 60);
+    ctx.fillRect(-1, -R + 6, 2, 14); // línia prima de 14 px a la vora
+  }
+  ctx.restore();
+
+  // --- Marques horàries: barres negres; doble barra a les 12 ---
+  ctx.save();
+  ctx.translate(C, C);
+  ctx.fillStyle = BLACK;
+  for (let i = 0; i < 12; i++) {
+    ctx.save();
+    ctx.rotate((Math.PI * 2 * i) / 12);
+    if (i === 0) {
+      // Doble barra a les 12: dos rectangles separats
+      ctx.fillRect(-13, -R + 4, 10, 26);
+      ctx.fillRect(3, -R + 4, 10, 26);
+    } else {
+      ctx.fillRect(-5, -R + 4, 10, 26);
+    }
+    ctx.restore();
+  }
+  ctx.restore();
+
+  // Rotació des de les 12 en sentit horari
+  const angle = (frac) => frac * Math.PI * 2 - Math.PI / 2;
+
+  // --- Agulla de les hores: rectangle negre curt ---
+  ctx.save();
+  ctx.translate(C, C);
+  ctx.rotate(angle(h / 12));
+  ctx.fillStyle = BLACK;
+  ctx.fillRect(0, -5, R * 0.52, 10); // llargada 52% del radi, gruix 10 px
+  ctx.restore();
+
+  // --- Agulla del minut: rectangle negre llarg, més prim ---
+  ctx.save();
+  ctx.translate(C, C);
+  ctx.rotate(angle(m / 60));
+  ctx.fillStyle = BLACK;
+  ctx.fillRect(0, -4, R * 0.82, 8); // llargada 82% del radi, gruix 8 px
+  ctx.restore();
+
+  // --- Agulla dels segons: línia verda + disc verd a la punta ---
+  // Escombrat continu: la posició de la segona agulla és fraccionària,
+  // així que llisca suaument en lloc de saltar d'un segon al següent.
+  const secFrac = s / 60; // fracció de volta (0..1, sense pauses)
+
+  const L = R * 0.72;          // llargada de la línia de l'agulla
+  const discR = L / 2;         // diàmetre del disc = llargada de la línia
+
+  ctx.save();
+  ctx.translate(C, C);
+  ctx.rotate(angle(secFrac));
+  ctx.strokeStyle = GREEN;
+  ctx.fillStyle = GREEN;
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(0, 0);
+  ctx.lineTo(L, 0); // línia des del centre fins a la punta
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(L, 0, discR, 0, Math.PI * 2); // disc verd a la punta
+  ctx.fill();
+  ctx.restore();
+
+  // --- Nuix central negre que subjecta les agulles ---
+  ctx.beginPath();
+  ctx.arc(C, C, 7, 0, Math.PI * 2);
+  ctx.fillStyle = BLACK;
+  ctx.fill();
+}
+
+// Bucle d'animació limitat a 30 fps: redibuixa com a màxim un frame cada
+// 1000/30 ms (~33.3 ms). Demanar un frame nou a cada vsync (p. ex. a 60 o
+// 144 Hz) seria un malbaratament; amb el límit, la agulla dels segons
+// continua movent-se de manera contínua i fluida.
+const FPS = 30;
+const FRAME_MS = 1000 / FPS;
+let lastFrame = 0;
+
+function frame(now) {
+  requestAnimationFrame(frame);
+  if (now - lastFrame < FRAME_MS) return; // descarta frames sobrerans
+  lastFrame = now;
+  draw(now);
+}
+
+requestAnimationFrame(frame);
+</script>
+
+</body>
+</html>
